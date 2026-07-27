@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Kings Designs - Premium Design Agency</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <!-- Stripe JS -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f0d060;
+            --dark: #0a0a0a;
+            --dark-secondary: #1a1a1a;
+            --light: #ffffff;
+            --gray: #888888;
+            --bg: #ffffff;
+            --text: #0a0a0a;
+            --card-bg: #f5f5f5;
+            --shadow: 0 20px 60px rgba(0,0,0,0.08);
+            --border-color: rgba(128,128,128,0.15);
+            --success: #22c55e;
+            --pending: #f59e0b;
+            --danger: #ef4444;
+            --whatsapp: #25D366;
+        }
+        [data-theme="dark"] {
+            --bg: #0a0a0a;
+            --text: #ffffff;
+            --card-bg: #1a1a1a;
+            --shadow: 0 20px 60px rgba(0,0,0,0.6);
+            --border-color: rgba(255,255,255,0.08);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.4s, color 0.4s;
+            overflow-x: hidden;
+        }
+        a { text-decoration: none; color: inherit; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            transition: opacity 0.6s, visibility 0.6s;
+        }
+        #loader.hidden { opacity: 0; visibility: hidden; }
+        .loader-ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top-color: var(--gold);
+            animation: spin 0.8s linear infinite;
+            position: relative;
+        }
+        .loader-ring::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-bottom-color: var(--gold-light);
+            animation: spin 0.6s linear infinite reverse;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 18px 0;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            transition: background 0.3s, box-shadow 0.3s;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        [data-theme="dark"] nav {
+            background: rgba(10,10,10,0.85);
+            border-bottom-color: rgba(255,255,255,0.05);
+        }
+        nav.scrolled { box-shadow: 0 4px 30px rgba(0,0,0,0.1); }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 28px; font-weight: 900; letter-spacing: -1px; }
+        .logo span { color: var(--gold); }
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            font-weight: 600;
+            font-size: 15px;
+            transition: color 0.3s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a:hover { color: var(--gold); }
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text);
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .theme-toggle:hover { background: rgba(212,175,55,0.15); }
+        .hamburger {
+            display: none;
+            font-size: 26px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--text);
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .hero h1 {
+            font-size: 58px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 18px;
+            color: var(--gray);
+            margin: 24px 0 32px;
+            max-width: 480px;
+            line-height: 1.7;
+        }
+        .typing-wrapper {
+            display: inline-block;
+            font-size: 58px;
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 1.2;
+            color: var(--text);
+        }
+        .typing-wrapper .static-text { color: var(--text); }
+        .typing-wrapper .dynamic-text { color: var(--gold); position: relative; }
+        .typing-wrapper .cursor {
+            display: inline-block;
+            width: 4px;
+            height: 50px;
+            background: var(--gold);
+            margin-left: 4px;
+            animation: blink 0.7s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        .btn-group { display: flex; gap: 16px; flex-wrap: wrap; }
+        .btn {
+            display: inline-block;
+            padding: 14px 36px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: #0a0a0a;
+            box-shadow: 0 8px 30px rgba(212,175,55,0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(212,175,55,0.4);
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background: var(--gold);
+            color: #0a0a0a;
+            transform: translateY(-3px);
+        }
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: #fff;
+        }
+        .btn-whatsapp:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(37,211,102,0.3);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(34,197,94,0.3); }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(239,68,68,0.3); }
+
+        .hero-image .mockup {
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: #0a0a0a;
+            box-shadow: 0 40px 80px rgba(212,175,55,0.2);
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+        /* Sections */
+        section { padding: 100px 0; }
+        .section-label {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+        .section-title span { color: var(--gold); }
+        .section-desc {
+            color: var(--gray);
+            max-width: 560px;
+            margin-top: 16px;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+        .text-center { text-align: center; }
+        .text-center .section-desc { margin: 16px auto 0; }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 60px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 30px 20px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            transition: transform 0.3s;
+        }
+        .stat-item:hover { transform: translateY(-8px); }
+        .stat-number { font-size: 48px; font-weight: 900; color: var(--gold); }
+        .stat-label { font-size: 15px; color: var(--gray); margin-top: 8px; font-weight: 500; }
+
+        /* Services */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+        .service-card {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 24px;
+            transition: all 0.4s;
+            border: 1px solid transparent;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+            box-shadow: var(--shadow);
+        }
+        .service-card .icon { font-size: 40px; color: var(--gold); margin-bottom: 20px; }
+        .service-card h3 { font-size: 22px; margin-bottom: 12px; }
+        .service-card p { color: var(--gray); line-height: 1.6; font-size: 15px; }
+
+        /* Portfolio */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 50px;
+        }
+        .portfolio-item {
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 4/3;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: 0.4s;
+        }
+        .portfolio-item:hover { transform: scale(1.02); }
+        .portfolio-item .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10,10,10,0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.4s;
+            padding: 20px;
+            text-align: center;
+        }
+        .portfolio-item:hover .overlay { opacity: 1; }
+        .portfolio-item .overlay h4 { color: #fff; font-size: 22px; }
+        .portfolio-item .overlay p { color: rgba(255,255,255,0.7); font-size: 14px; margin-top: 8px; }
+        .portfolio-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: var(--gold);
+            background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(212,175,55,0.05));
+        }
+
+        /* Testimonials */
+        .testimonial-slider { margin-top: 50px; overflow: hidden; }
+        .testimonial-track { display: flex; transition: transform 0.6s ease; }
+        .testimonial-item {
+            min-width: 100%;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            text-align: center;
+        }
+        .testimonial-item .quote { font-size: 32px; color: var(--gold); margin-bottom: 16px; }
+        .testimonial-item p { font-size: 18px; line-height: 1.8; max-width: 700px; margin: 0 auto; }
+        .testimonial-item .author { margin-top: 20px; font-weight: 700; }
+        .testimonial-item .role { color: var(--gray); font-size: 14px; }
+        .dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gray);
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .dot.active { background: var(--gold); width: 32px; border-radius: 6px; }
+
+        /* Team */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+        .team-member {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+        .team-member:hover { transform: translateY(-8px); }
+        .team-member .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #0a0a0a;
+        }
+        .team-member h4 { font-size: 18px; }
+        .team-member .role { color: var(--gray); font-size: 14px; margin: 6px 0 12px; }
+        .team-member .socials { display: flex; justify-content: center; gap: 12px; }
+        .team-member .socials a {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(212,175,55,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            color: var(--text);
+        }
+        .team-member .socials a:hover { background: var(--gold); color: #0a0a0a; }
+
+        /* Booking */
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 50px;
+        }
+        .booking-info h3 { font-size: 28px; margin-bottom: 16px; }
+        .booking-info p { color: var(--gray); line-height: 1.7; margin-bottom: 24px; }
+        .booking-info .feature-list { list-style: none; padding: 0; }
+        .booking-info .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+        .booking-info .feature-list li i { color: var(--gold); font-size: 20px; width: 28px; }
+        .booking-form {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+        .booking-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .booking-form .form-group { margin-bottom: 16px; }
+        .booking-form label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+        .booking-form input, .booking-form select, .booking-form textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+        .booking-form input:focus, .booking-form select:focus, .booking-form textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .booking-form textarea { min-height: 80px; resize: vertical; }
+        .booking-form .btn { width: 100%; justify-content: center; margin-top: 8px; }
+
+        /* WhatsApp Notification Banner */
+        .whatsapp-banner {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            padding: 16px 24px;
+            border-radius: 16px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .whatsapp-banner .icon {
+            font-size: 28px;
+            margin-right: 12px;
+        }
+        .whatsapp-banner .text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .whatsapp-banner .text strong { font-size: 16px; }
+        .whatsapp-banner .btn {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: 0.3s;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .whatsapp-banner .btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        /* Admin Dashboard */
+        .admin-section {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 40px;
+            margin-top: 50px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .admin-header h3 { font-size: 24px; }
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .admin-stat-card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+        }
+        .admin-stat-card .number { font-size: 32px; font-weight: 900; }
+        .admin-stat-card .label { font-size: 13px; color: var(--gray); margin-top: 4px; }
+        .admin-stat-card .number.gold { color: var(--gold); }
+        .admin-stat-card .number.green { color: var(--success); }
+        .admin-stat-card .number.orange { color: var(--pending); }
+        .admin-stat-card .number.red { color: var(--danger); }
+
+        .admin-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .admin-controls input, .admin-controls select {
+            padding: 10px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            flex: 1;
+            min-width: 150px;
+        }
+        .admin-controls input:focus, .admin-controls select:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .admin-table-wrapper { overflow-x: auto; }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .admin-table th {
+            text-align: left;
+            padding: 12px 16px;
+            background: var(--bg);
+            font-weight: 700;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .admin-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .admin-table tr:hover { background: rgba(212,175,55,0.05); }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-badge.pending { background: rgba(245,158,11,0.15); color: var(--pending); }
+        .status-badge.confirmed { background: rgba(34,197,94,0.15); color: var(--success); }
+        .status-badge.completed { background: rgba(59,130,246,0.15); color: #3b82f6; }
+        .status-badge.cancelled { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .admin-actions button {
+            padding: 4px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .admin-actions .btn-confirm { background: var(--success); color: #fff; }
+        .admin-actions .btn-complete { background: #3b82f6; color: #fff; }
+        .admin-actions .btn-cancel { background: var(--danger); color: #fff; }
+        .admin-actions .btn-delete { background: #6b7280; color: #fff; }
+        .admin-actions .btn-whatsapp-action { background: var(--whatsapp); color: #fff; }
+        .admin-actions button:hover { transform: scale(0.95); opacity: 0.8; }
+
+        /* Contact */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 50px;
+        }
+        .contact-info .detail {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .contact-info .detail i {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(212,175,55,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 18px;
+        }
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 15px;
+            transition: 0.3s;
+            font-family: inherit;
+            margin-bottom: 16px;
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+        .contact-form textarea { min-height: 140px; resize: vertical; }
+
+        /* Newsletter */
+        .newsletter {
+            background: var(--card-bg);
+            border-radius: 30px;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .newsletter h2 { font-size: 32px; }
+        .newsletter .input-group {
+            display: flex;
+            gap: 12px;
+            max-width: 500px;
+            margin: 24px auto 0;
+        }
+        .newsletter input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 50px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+        }
+        .newsletter input:focus { outline: none; border-color: var(--gold); }
+
+        /* Floating buttons */
+        .floating-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+        }
+        .floating-buttons a {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+        .floating-buttons a:hover { transform: scale(1.1); }
+        .floating-buttons .whatsapp { background: #25D366; }
+        .floating-buttons .call { background: #0a0a0a; }
+        .back-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 999;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #0a0a0a;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            box-shadow: 0 8px 30px rgba(212,175,55,0.3);
+        }
+        .back-top.visible { opacity: 1; visibility: visible; }
+        .back-top:hover { transform: translateY(-4px); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: var(--bg);
+            padding: 50px 40px;
+            border-radius: 30px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            animation: modalIn 0.4s ease;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.3);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-box .check { font-size: 64px; color: var(--success); margin-bottom: 16px; }
+        .modal-box .whatsapp-icon { font-size: 64px; color: #25D366; margin-bottom: 16px; }
+        .modal-box h2 { font-size: 28px; margin-bottom: 8px; }
+        .modal-box p { color: var(--gray); line-height: 1.6; }
+        .modal-box .btn { margin-top: 12px; }
+        .modal-box .btn-group { justify-content: center; margin-top: 16px; }
+
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--gray);
+            font-size: 14px;
+        }
+        footer span { color: var(--gold); }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+        }
+        .reveal-left.visible { opacity: 1; transform: translateX(0); }
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+        }
+        .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero-grid, .booking-grid, .contact-grid { grid-template-columns: 1fr; }
+            .hero p { margin: 24px auto 32px; }
+            .btn-group { justify-content: center; }
+            .services-grid, .portfolio-grid { grid-template-columns: 1fr 1fr; }
+            .team-grid { grid-template-columns: 1fr 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .booking-form .form-row { grid-template-columns: 1fr; }
+            .admin-stats { grid-template-columns: 1fr 1fr; }
+            .admin-header { flex-direction: column; align-items: stretch; text-align: center; }
+            .whatsapp-banner { flex-direction: column; text-align: center; }
+        }
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--bg);
+                padding: 30px 24px;
+                gap: 20px;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .nav-links.open { display: flex; }
+            .hamburger { display: block; }
+            .hero h1 { font-size: 38px; }
+            .typing-wrapper { font-size: 38px; }
+            .typing-wrapper .cursor { height: 36px; }
+            .section-title { font-size: 30px; }
+            .services-grid, .portfolio-grid, .team-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+            .stat-number { font-size: 34px; }
+            .newsletter .input-group { flex-direction: column; }
+            .floating-buttons { bottom: 16px; right: 16px; }
+            .floating-buttons a { width: 48px; height: 48px; font-size: 20px; }
+            .back-top { bottom: 16px; left: 16px; width: 44px; height: 44px; font-size: 16px; }
+            .booking-form { padding: 24px; }
+            .admin-section { padding: 20px; }
+            .admin-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .admin-controls { flex-direction: column; }
+            .admin-controls input, .admin-controls select { min-width: 100%; }
+            .admin-table { font-size: 12px; }
+            .admin-table th, .admin-table td { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-ring"></div>
+        <p style="font-weight:600; color:var(--gold);">Kings Designs</p>
+    </div>
+
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="logo">Kings<span>.</span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#services">Services</a></li>
+                <li><a href="#portfolio">Portfolio</a></li>
+                <li><a href="#team">Team</a></li>
+                <li><a href="#booking">Book Now</a></li>
+                <li><a href="#admin">Dashboard</a></li>
+                <li><a href="#testimonials">Testimonials</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li>
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+            <button class="hamburger" id="hamburger">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+            <div class="hero-text">
+                <span class="section-label">✦ Premium Design</span>
+                <h1>
+                    <span class="typing-wrapper">
+                        <span class="static-text">We Are </span>
+                        <span class="dynamic-text" id="typedText"></span>
+                        <span class="cursor"></span>
+                    </span>
+                </h1>
+                <p>Kings Designs delivers stunning, high-performance websites and brands that captivate, convert, and elevate your business to royalty.</p>
+                <div class="btn-group">
+                    <a href="#booking" class="btn btn-primary">Book Appointment <i class="fas fa-calendar-check"></i></a>
+                    <a href="#portfolio" class="btn btn-secondary">View Our Work</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="mockup">
+                    <i class="fas fa-crown"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section style="padding-top:0;">
+        <div class="container">
+            <div class="stats-grid reveal">
+                <div class="stat-item">
+                    <div class="stat-number" data-count="500">0</div>
+                    <div class="stat-label">Projects Delivered</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="120">0</div>
+                    <div class="stat-label">Happy Clients</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="15">0</div>
+                    <div class="stat-label">Awards Won</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-count="98">0</div>
+                    <div class="stat-label">% Satisfaction</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">What We Do</span>
+                <h2 class="section-title">Our <span>Services</span></h2>
+                <p class="section-desc">From concept to code, we craft digital experiences that stand out and drive results.</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card reveal" style="transition-delay:0.1s;">
+                    <div class="icon"><i class="fas fa-pen-fancy"></i></div>
+                    <h3>UI/UX Design</h3>
+                    <p>Beautiful, intuitive interfaces designed with your users in mind. We blend aesthetics with functionality.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay:0.2s;">
+                    <div class="icon"><i class="fas fa-code"></i></div>
+                    <h3>Web Development</h3>
+                    <p>Fast, secure, and scalable websites built with modern frameworks. Pixel-perfect and performance-optimized.</p>
+                </div>
+                <div class="service-card reveal" style="transition-delay:0.3s;">
+                    <div class="icon"><i class="fas fa-bullhorn"></i></div>
+                    <h3>Digital Marketing</h3>
+                    <p>Strategic campaigns that boost visibility, engagement, and conversions. Data-driven results guaranteed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio" style="background:var(--card-bg);">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">Our Work</span>
+                <h2 class="section-title">Featured <span>Projects</span></h2>
+                <p class="section-desc">Each project tells a story of creativity, strategy, and technical excellence.</p>
+            </div>
+            <div class="portfolio-grid">
+                <div class="portfolio-item reveal" style="transition-delay:0.1s;">
+                    <div class="portfolio-placeholder"><i class="fas fa-crown"></i></div>
+                    <div class="overlay">
+                        <h4>Luxury Brand</h4>
+                        <p>High-end e-commerce experience</p>
+                    </div>
+                </div>
+                <div class="portfolio-item reveal" style="transition-delay:0.2s;">
+                    <div class="portfolio-placeholder"><i class="fas fa-rocket"></i></div>
+                    <div class="overlay">
+                        <h4>Startup Launch</h4>
+                        <p>Modern SaaS platform</p>
+                    </div>
+                </div>
+                <div class="portfolio-item reveal" style="transition-delay:0.3s;">
+                    <div class="portfolio-placeholder"><i class="fas fa-store"></i></div>
+                    <div class="overlay">
+                        <h4>Retail App</h4>
+                        <p>Mobile-first shopping experience</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section id="team">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">Creative Minds</span>
+                <h2 class="section-title">Meet the <span>Team</span></h2>
+                <p class="section-desc">Passionate designers, developers, and strategists behind Kings Designs.</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-member reveal" style="transition-delay:0.1s;">
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <h4>Alex Kings</h4>
+                    <div class="role">Founder & CEO</div>
+                    <div class="socials">
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="team-member reveal" style="transition-delay:0.2s;">
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <h4>Sarah Chen</h4>
+                    <div class="role">Lead Designer</div>
+                    <div class="socials">
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-dribbble"></i></a>
+                        <a href="#"><i class="fab fa-behance"></i></a>
+                    </div>
+                </div>
+                <div class="team-member reveal" style="transition-delay:0.3s;">
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <h4>Marcus Rivera</h4>
+                    <div class="role">Senior Developer</div>
+                    <div class="socials">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-x"></i></a>
+                    </div>
+                </div>
+                <div class="team-member reveal" style="transition-delay:0.4s;">
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <h4>Priya Sharma</h4>
+                    <div class="role">Marketing Strategist</div>
+                    <div class="socials">
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== BOOKING ===== -->
+    <section id="booking" style="background:var(--card-bg);">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">Schedule</span>
+                <h2 class="section-title">Book an <span>Appointment</span></h2>
+                <p class="section-desc">Ready to bring your vision to life? Schedule a consultation with our experts today.</p>
+            </div>
+
+            <!-- WhatsApp Notification Banner -->
+            <div class="whatsapp-banner reveal">
+                <div style="display:flex;align-items:center;">
+                    <span class="icon"><i class="fab fa-whatsapp"></i></span>
+                    <span class="text">
+                        <strong>📱 Get Instant WhatsApp Notifications!</strong><br>
+                        All bookings are sent directly to our WhatsApp. You'll receive real-time alerts for every appointment.
+                    </span>
+                </div>
+                <a href="https://wa.me/2348000000000?text=Hi%20Kings%20Designs%2C%20I%20need%20help%20with%20a%20booking" 
+                   target="_blank" class="btn">
+                    <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+                </a>
+            </div>
+
+            <div class="booking-grid">
+                <div class="booking-info reveal-left">
+                    <h3>Why Book With Us?</h3>
+                    <p>Our team is dedicated to understanding your unique needs and delivering tailored solutions that exceed expectations.</p>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> Free 30-minute consultation</li>
+                        <li><i class="fas fa-check-circle"></i> Expert advice from industry professionals</li>
+                        <li><i class="fas fa-check-circle"></i> Custom project roadmap</li>
+                        <li><i class="fas fa-check-circle"></i> Flexible scheduling options</li>
+                        <li><i class="fas fa-check-circle"></i> No-obligation quote</li>
+                        <li><i class="fas fa-check-circle"></i> Instant WhatsApp confirmation</li>
+                    </ul>
+                </div>
+                <form class="booking-form reveal-right" id="bookingForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bookingName">Full Name *</label>
+                            <input type="text" id="bookingName" placeholder="John Doe" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingEmail">Email Address *</label>
+                            <input type="email" id="bookingEmail" placeholder="john@example.com" required />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bookingPhone">Phone Number *</label>
+                            <input type="tel" id="bookingPhone" placeholder="+234 800 000 0000" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingService">Service Interested In *</label>
+                            <select id="bookingService" required>
+                                <option value="">Select a service...</option>
+                                <option value="UI/UX Design">UI/UX Design</option>
+                                <option value="Web Development">Web Development</option>
+                                <option value="Digital Marketing">Digital Marketing</option>
+                                <option value="Brand Identity">Brand Identity</option>
+                                <option value="Consulting">Consulting</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bookingDate">Preferred Date *</label>
+                            <input type="date" id="bookingDate" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="bookingTime">Preferred Time *</label>
+                            <select id="bookingTime" required>
+                                <option value="">Select time...</option>
+                                <option value="09:00">9:00 AM</option>
+                                <option value="09:30">9:30 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="10:30">10:30 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="11:30">11:30 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="12:30">12:30 PM</option>
+                                <option value="13:00">1:00 PM</option>
+                                <option value="13:30">1:30 PM</option>
+                                <option value="14:00">2:00 PM</option>
+                                <option value="14:30">2:30 PM</option>
+                                <option value="15:00">3:00 PM</option>
+                                <option value="15:30">3:30 PM</option>
+                                <option value="16:00">4:00 PM</option>
+                                <option value="16:30">4:30 PM</option>
+                                <option value="17:00">5:00 PM</option>
+                                <option value="17:30">5:30 PM</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bookingDuration">Duration</label>
+                            <select id="bookingDuration">
+                                <option value="30">30 minutes</option>
+                                <option value="60" selected>60 minutes</option>
+                                <option value="90">90 minutes</option>
+                                <option value="120">120 minutes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentMethod">Payment Method</label>
+                            <select id="paymentMethod">
+                                <option value="pay-at-booking">Pay at Booking</option>
+                                <option value="pay-later">Pay Later</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bookingNotes">Project Details / Notes</label>
+                        <textarea id="bookingNotes" placeholder="Tell us about your project, goals, and any specific requirements..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-calendar-check"></i> Book Appointment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ADMIN DASHBOARD ===== -->
+    <section id="admin">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">Management</span>
+                <h2 class="section-title">Admin <span>Dashboard</span></h2>
+                <p class="section-desc">Manage all your bookings, track status, and monitor performance.</p>
+            </div>
+            <div class="admin-section reveal">
+                <div class="admin-header">
+                    <h3><i class="fas fa-chart-bar" style="color:var(--gold);"></i> Booking Analytics</h3>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn btn-secondary" onclick="exportBookings()">
+                            <i class="fas fa-download"></i> Export CSV
+                        </button>
+                        <a href="https://wa.me/2348000000000" target="_blank" class="btn btn-whatsapp">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </a>
+                    </div>
+                </div>
+                <div class="admin-stats" id="adminStats">
+                    <div class="admin-stat-card">
+                        <div class="number gold" id="totalBookings">0</div>
+                        <div class="label">Total Bookings</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="number green" id="confirmedBookings">0</div>
+                        <div class="label">Confirmed</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="number orange" id="pendingBookings">0</div>
+                        <div class="label">Pending</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="number red" id="cancelledBookings">0</div>
+                        <div class="label">Cancelled</div>
+                    </div>
+                </div>
+                <div class="admin-controls">
+                    <input type="text" id="searchBookings" placeholder="Search by name or email..." oninput="renderBookings()" />
+                    <select id="filterStatus" onchange="renderBookings()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsTableBody">
+                            <tr>
+                                <td colspan="9" style="text-align:center; padding:40px; color:var(--gray);">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading bookings...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" style="background:var(--card-bg);">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">Testimonials</span>
+                <h2 class="section-title">What <span>Clients</span> Say</h2>
+            </div>
+            <div class="testimonial-slider">
+                <div class="testimonial-track" id="testimonialTrack">
+                    <div class="testimonial-item">
+                        <div class="quote"><i class="fas fa-quote-right"></i></div>
+                        <p>"Kings Designs transformed our online presence completely. Our sales increased by 200% within 3 months. Absolutely phenomenal work!"</p>
+                        <div class="author">— James Okafor</div>
+                        <div class="role">CEO, Luxe Brands</div>
+                    </div>
+                    <div class="testimonial-item">
+                        <div class="quote"><i class="fas fa-quote-right"></i></div>
+                        <p>"The team at Kings Designs is world-class. They understood our vision and delivered a website that truly represents our brand identity."</p>
+                        <div class="author">— Amara Nwosu</div>
+                        <div class="role">Founder, Bloom Cosmetics</div>
+                    </div>
+                    <div class="testimonial-item">
+                        <div class="quote"><i class="fas fa-quote-right"></i></div>
+                        <p>"Professional, creative, and results-driven. Kings Designs built our platform from scratch and it's been flawless. Highly recommend!"</p>
+                        <div class="author">— Chidi Okonkwo</div>
+                        <div class="role">CTO, TechVentures</div>
+                    </div>
+                </div>
+                <div class="dots">
+                    <button class="dot active" onclick="showTestimonial(0)"></button>
+                    <button class="dot" onclick="showTestimonial(1)"></button>
+                    <button class="dot" onclick="showTestimonial(2)"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact">
+        <div class="container">
+            <div class="text-center reveal">
+                <span class="section-label">Get In Touch</span>
+                <h2 class="section-title">Contact <span>Us</span></h2>
+                <p class="section-desc">Have questions? We'd love to hear from you. Send us a message today!</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info reveal-left">
+                    <div class="detail">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4 style="margin-bottom:4px;">Address</h4>
+                            <p style="color:var(--gray); font-size:15px;">Lagos, Nigeria</p>
+                        </div>
+                    </div>
+                    <div class="detail">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4 style="margin-bottom:4px;">Phone</h4>
+                            <p style="color:var(--gray); font-size:15px;">+234 800 000 0000</p>
+                        </div>
+                    </div>
+                    <div class="detail">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4 style="margin-bottom:4px;">Email</h4>
+                            <p style="color:var(--gray); font-size:15px;">info@kingsdesigns.com</p>
+                        </div>
+                    </div>
+                    <div class="detail">
+                        <i class="fab fa-whatsapp"></i>
+                        <div>
+                            <h4 style="margin-bottom:4px;">WhatsApp</h4>
+                            <p style="color:var(--gray); font-size:15px;">+234 800 000 0000</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form reveal-right" id="contactForm">
+                    <input type="text" placeholder="Your Name" required />
+                    <input type="email" placeholder="Your Email" required />
+                    <input type="tel" placeholder="Your Phone" />
+                    <textarea placeholder="Your Message..." required></textarea>
+                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+                        <i class="fas fa-send"></i> Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section style="background:var(--card-bg);">
+        <div class="container">
+            <div class="newsletter reveal">
+                <h2>Stay Updated</h2>
+                <p style="color:var(--gray); margin-top:12px;">Subscribe to our newsletter for the latest design trends and web development insights.</p>
+                <div class="input-group">
+                    <input type="email" placeholder="Enter your email..." required />
+                    <button class="btn btn-primary">Subscribe</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Buttons -->
+    <div class="floating-buttons">
+        <a href="https://wa.me/2348000000000?text=Hi%20Kings%20Designs%2C%20I%20have%20an%20inquiry" 
+           class="whatsapp" title="Chat on WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="tel:+2348000000000" class="call" title="Call Us">
+            <i class="fas fa-phone"></i>
+        </a>
+    </div>
+
+    <button class="back-top" id="backTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="check" id="modalIcon"><i class="fas fa-check-circle"></i></div>
+            <h2 id="modalTitle">Success!</h2>
+            <p id="modalMessage">Your booking has been confirmed. Check your email for details.</p>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 <span>Kings Designs</span>. All rights reserved. Crafted with <span>❤️</span> for excellence.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Loader
+        window.addEventListener('load', () => {
+            document.getElementById('loader').classList.add('hidden');
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+        
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        htmlElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            themeToggle.innerHTML = theme === 'light' 
+                ? '<i class="fas fa-moon"></i>' 
+                : '<i class="fas fa-sun"></i>';
+        }
+
+        // Hamburger Menu
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('open');
+        });
+
+        // Close menu when link is clicked
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('open');
+            });
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Typing Animation
+        const typingTexts = ['Creative', 'Innovative', 'Professional', 'Royal'];
+        let textIndex = 0;
+        let charIndex = 0;
+        const typedText = document.getElementById('typedText');
+
+        function typeText() {
+            const text = typingTexts[textIndex];
+            if (charIndex < text.length) {
+                typedText.textContent += text[charIndex];
+                charIndex++;
+                setTimeout(typeText, 50);
+            } else {
+                setTimeout(eraseText, 2000);
+            }
+        }
+
+        function eraseText() {
+            if (charIndex > 0) {
+                typedText.textContent = typingTexts[textIndex].substring(0, charIndex - 1);
+                charIndex--;
+                setTimeout(eraseText, 30);
+            } else {
+                textIndex = (textIndex + 1) % typingTexts.length;
+                setTimeout(typeText, 1000);
+            }
+        }
+
+        typeText();
+
+        // Reveal on Scroll
+        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+        
+        const revealOnScroll = () => {
+            revealElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 100) {
+                    el.classList.add('visible');
+                }
+            });
+        };
+
+        window.addEventListener('scroll', revealOnScroll);
+        revealOnScroll();
+
+        // Counter Animation
+        const counterElements = document.querySelectorAll('.stat-number');
+        
+        const animateCounters = () => {
+            counterElements.forEach(element => {
+                if (element.classList.contains('animated')) return;
+                
+                const target = parseInt(element.getAttribute('data-count'));
+                let count = 0;
+                const increment = target / 100;
+                
+                const updateCount = () => {
+                    count += increment;
+                    if (count < target) {
+                        element.textContent = Math.ceil(count);
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        element.textContent = target;
+                        element.classList.add('animated');
+                    }
+                };
+                
+                updateCount();
+            });
+        };
+
+        window.addEventListener('scroll', () => {
+            const statsSection = document.querySelector('.stats-grid');
+            const rect = statsSection.getBoundingClientRect();
+            if (rect.top < window.innerHeight) {
+                animateCounters();
+            }
+        });
+
+        // Testimonials
+        let currentTestimonial = 0;
+
+        function showTestimonial(index) {
+            currentTestimonial = index;
+            const track = document.getElementById('testimonialTrack');
+            track.style.transform = `translateX(-${index * 100}%)`;
+            
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        // Auto-rotate testimonials
+        setInterval(() => {
+            currentTestimonial = (currentTestimonial + 1) % 3;
+            showTestimonial(currentTestimonial);
+        }, 5000);
+
+        // Back to Top
+        const backTopBtn = document.getElementById('backTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backTopBtn.classList.add('visible');
+            } else {
+                backTopBtn.classList.remove('visible');
+            }
+        });
+
+        backTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Booking Form
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('bookingName').value,
+                email: document.getElementById('bookingEmail').value,
+                phone: document.getElementById('bookingPhone').value,
+                service: document.getElementById('bookingService').value,
+                date: document.getElementById('bookingDate').value,
+                time: document.getElementById('bookingTime').value,
+                duration: document.getElementById('bookingDuration').value,
+                paymentMethod: document.getElementById('paymentMethod').value,
+                notes: document.getElementById('bookingNotes').value
+            };
+
+            // Store in localStorage (demo)
+            let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            bookings.push({
+                ...formData,
+                id: Date.now(),
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            });
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+
+            showModal('success');
+            this.reset();
+            renderBookings();
+        });
+
+        // Contact Form
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showModal('contact');
+            this.reset();
+        });
+
+        // Modal Functions
+        function showModal(type) {
+            const modal = document.getElementById('modalOverlay');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const message = document.getElementById('modalMessage');
+
+            if (type === 'success') {
+                icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                icon.style.color = 'var(--success)';
+                title.textContent = 'Booking Confirmed!';
+                message.textContent = 'Your appointment has been booked. We\'ll send you a confirmation via WhatsApp and email shortly.';
+            } else if (type === 'contact') {
+                icon.innerHTML = '<i class="fas fa-envelope"></i>';
+                icon.style.color = 'var(--gold)';
+                title.textContent = 'Message Sent!';
+                message.textContent = 'Thank you for reaching out. We\'ll get back to you within 24 hours.';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Admin Dashboard
+        function renderBookings() {
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            const tableBody = document.getElementById('bookingsTableBody');
+            const searchTerm = document.getElementById('searchBookings').value.toLowerCase();
+            const filterStatus = document.getElementById('filterStatus').value;
+
+            let filtered = bookings.filter(b => {
+                const matchesSearch = b.name.toLowerCase().includes(searchTerm) || 
+                                     b.email.toLowerCase().includes(searchTerm);
+                const matchesStatus = filterStatus === 'all' || b.status === filterStatus;
+                return matchesSearch && matchesStatus;
+            });
+
+            // Update stats
+            document.getElementById('totalBookings').textContent = bookings.length;
+            document.getElementById('confirmedBookings').textContent = bookings.filter(b => b.status === 'confirmed').length;
+            document.getElementById('pendingBookings').textContent = bookings.filter(b => b.status === 'pending').length;
+            document.getElementById('cancelledBookings').textContent = bookings.filter(b => b.status === 'cancelled').length;
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:40px; color:var(--gray);">No bookings found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = filtered.map((booking, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${booking.name}</td>
+                    <td>${booking.email}</td>
+                    <td>${booking.phone}</td>
+                    <td>${booking.service}</td>
+                    <td>${booking.date}</td>
+                    <td>${booking.time}</td>
+                    <td><span class="status-badge ${booking.status}">${booking.status}</span></td>
+                    <td>
+                        <div class="admin-actions">
+                            ${booking.status !== 'confirmed' ? `<button class="btn-confirm" onclick="updateBookingStatus(${booking.id}, 'confirmed')">Confirm</button>` : ''}
+                            ${booking.status !== 'cancelled' ? `<button class="btn-cancel" onclick="updateBookingStatus(${booking.id}, 'cancelled')">Cancel</button>` : ''}
+                            <button class="btn-whatsapp-action" onclick="sendWhatsAppMessage('${booking.phone}', '${booking.name}')">WhatsApp</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateBookingStatus(id, newStatus) {
+            let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            bookings = bookings.map(b => b.id === id ? {...b, status: newStatus} : b);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            renderBookings();
+        }
+
+        function sendWhatsAppMessage(phone, name) {
+            const message = `Hi ${name}, thanks for booking with Kings Designs! We're excited to work with you.`;
+            window.open(`https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function exportBookings() {
+            const bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+            let csv = 'Name,Email,Phone,Service,Date,Time,Status\n';
+            csv += bookings.map(b => `${b.name},${b.email},${b.phone},${b.service},${b.date},${b.time},${b.status}`).join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bookings.csv';
+            a.click();
+        }
+
+        renderBookings();
+
+        // Close modal when clicking outside
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
